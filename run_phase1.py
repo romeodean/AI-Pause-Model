@@ -140,10 +140,12 @@ def validate_totals(actors, generator):
     print(f"  Memory error: {memory_error:.2%} {'✓' if memory_error < 0.01 else '✗'}")
     print(f"  Bandwidth error: {bandwidth_error:.2%} {'✓' if bandwidth_error < 0.01 else '✗'}")
     
-    if all(error < 0.01 for error in [compute_error, memory_error, bandwidth_error]):
+    passed = all(error < 0.01 for error in [compute_error, memory_error, bandwidth_error])
+    if passed:
         print("\n✓ All validation checks passed!")
     else:
         print("\n✗ Some validation checks failed - review distribution logic")
+    return passed
 
 def export_for_simulation(actors, filename="ai_pause_initial_state.json"):
     """Export actors in JSON format for use in subsequent simulation phases"""
@@ -213,7 +215,7 @@ def main():
         actors = generator.generate_all_actors()
         
         print("\nStep 3: Running validation checks...")
-        validate_totals(actors, generator)
+        totals_ok = validate_totals(actors, generator)
         
         print("\nStep 4: Generating statistics...")
         generator.print_actor_statistics(actors)
@@ -232,7 +234,10 @@ def main():
         print("🎉 PHASE 1 COMPLETE! 🎉")
         print("=" * 70)
         print(f"✓ Generated {len(actors)} actors with realistic distributions")
-        print(f"✓ Hardware allocation matches global targets")
+        if totals_ok:
+            print(f"✓ Hardware allocation matches global targets")
+        else:
+            print(f"✗ Hardware allocation does not match global targets (see validation check)")
         print(f"✓ Actor types and capabilities properly distributed")
         print(f"✓ Data exported for Phase 2 (time-step simulation)")
         print("\nNext steps:")
